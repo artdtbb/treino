@@ -42,6 +42,36 @@ a{color:var(--acc);text-decoration:none}
 .wsel .v b{display:block;font-size:15px;font-weight:800}
 .wsel .v span{display:block;font-size:9.5px;color:var(--dim2);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 
+/* ---------- seletor de programa ---------- */
+.progsel{max-width:510px;margin:9px auto 0}
+.psin{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.psin button{flex:1;padding:9px 6px;border-radius:11px;font-size:13.5px;font-weight:800;color:var(--dim)}
+.psin button.on{background:var(--acc);color:#08080a}
+.psin button:active{opacity:.8}
+
+/* ---------- escada de progressão ---------- */
+.pill.lvl{background:rgba(54,217,138,.15);color:var(--ok)}
+.pill.add{background:rgba(155,155,172,.16);color:var(--dim)}
+.lvcount{float:right;color:var(--acc2);letter-spacing:0;text-transform:none;font-size:11px}
+.ladder{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.lstep{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;
+ border-radius:13px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--dim)}
+.lstep i{flex:0 0 22px;height:22px;border-radius:7px;background:var(--card2);color:var(--dim2);
+ display:grid;place-items:center;font-size:11px;font-weight:800;font-style:normal}
+.lstep span{flex:1;min-width:0}
+.lstep.done{color:var(--dim2)}
+.lstep.done i{background:rgba(54,217,138,.18);color:var(--ok)}
+.lstep.on{background:rgba(215,242,90,.12);border-color:var(--acc);color:var(--txt);font-weight:700}
+.lstep.on i{background:var(--acc);color:#08080a}
+.levelup{display:flex;align-items:center;gap:9px;margin-top:11px;padding:12px 13px;border-radius:14px;
+ background:rgba(54,217,138,.12);border:1px solid rgba(54,217,138,.3);color:#9df0c4;font-size:13.5px}
+.levelup b{font-weight:800;color:var(--ok)}
+.levelup button{margin-left:auto;flex:0 0 auto;padding:8px 13px;border-radius:11px;
+ background:var(--ok);color:#08080a;font-weight:800;font-size:13px}
+.lrow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.lthumb{flex:0 0 52px;height:52px;border-radius:13px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.lrow .pr{font-size:12px;color:var(--acc);font-weight:800;margin-top:2px}
+
 /* ---------- hero ---------- */
 .hero{position:relative;overflow:hidden;border-radius:22px;margin-top:14px;
  background:radial-gradient(120% 140% at 88% 8%,rgba(215,242,90,.2),transparent 56%),
@@ -280,6 +310,10 @@ nav button.on{color:var(--acc)}
    <button onclick="shiftWeek(1)">+</button>
   </div>
  </div>
+ <div class="progsel"><div class="psin">
+  <button id="pm" class="on" onclick="setProg('musc')">Musculação</button>
+  <button id="pc" onclick="setProg('cal')">Calistenia</button>
+ </div></div>
 </div>
 
 <div class="app" id="view"></div>
@@ -342,7 +376,11 @@ function sideJ(p){
  const kn=PP(hip,p.th,19);
  const an=PP(kn,p.sn,18);
  const ft=PP(an,p.ft,7.5);
- return{hip,sh,ash,hd,el,wr,kn,an,ft};
+ const ua2=p.ua2==null?p.ua:p.ua2, fa2=p.fa2==null?p.fa:p.fa2;
+ const th2=p.th2==null?p.th:p.th2, sn2=p.sn2==null?p.sn:p.sn2;
+ const el2=PP(ash,ua2,14), wr2=PP(el2,fa2,13);
+ const kn2=PP(hip,th2,19), an2=PP(kn2,sn2,18);
+ return{hip,sh,ash,hd,el,wr,kn,an,ft,el2,wr2,kn2,an2};
 }
 function frontJ(p){
  const hip=[p.hx,p.hy],sh=[p.hx,p.hy-25],hd=[p.hx,p.hy-35.5];
@@ -378,10 +416,10 @@ function box(x,y,w,h,c,rx){return `<rect x="${x}" y="${y}" width="${w}" height="
 function bodySide(A,B){
  let s='';
  const d=-6,dl=-5.5,dy=1.5;
- s+=AL(off(A.ash,d,dy),off(B.ash,d,dy),off(A.el,d,dy),off(B.el,d,dy),5.5,BACK,.6);
- s+=AL(off(A.el,d,dy),off(B.el,d,dy),off(A.wr,d,dy),off(B.wr,d,dy),4.5,BACK,.6);
- s+=AL(off(A.hip,dl,dy),off(B.hip,dl,dy),off(A.kn,dl,dy),off(B.kn,dl,dy),7.5,BACK,.6);
- s+=AL(off(A.kn,dl,dy),off(B.kn,dl,dy),off(A.an,dl,dy),off(B.an,dl,dy),6,BACK,.6);
+ s+=AL(off(A.ash,d,dy),off(B.ash,d,dy),off(A.el2,d,dy),off(B.el2,d,dy),5.5,BACK,.6);
+ s+=AL(off(A.el2,d,dy),off(B.el2,d,dy),off(A.wr2,d,dy),off(B.wr2,d,dy),4.5,BACK,.6);
+ s+=AL(off(A.hip,dl,dy),off(B.hip,dl,dy),off(A.kn2,dl,dy),off(B.kn2,dl,dy),7.5,BACK,.6);
+ s+=AL(off(A.kn2,dl,dy),off(B.kn2,dl,dy),off(A.an2,dl,dy),off(B.an2,dl,dy),6,BACK,.6);
  s+=AL(A.hip,B.hip,A.sh,B.sh,10,BODY);
  s+=AC(A.hd,B.hd,7,BODY);
  s+=AL(A.an,B.an,A.ft,B.ft,5,BODY);
@@ -540,7 +578,8 @@ const EXFIG={
 };
 const FIGCACHE={};
 function figure(name,cls){
- const key=EXFIG[(name||'').toLowerCase()]||'chestPress';
+ const low=(name||'').toLowerCase();
+ const key=(typeof CALFIG!=='undefined'&&CALFIG[low])||EXFIG[low]||'chestPress';
  if(FIGCACHE[key])return `<svg viewBox="0 0 100 100" class="${cls||'fig'}">${FIGCACHE[key]}</svg>`;
  const A=ARCH[key],v=A.v;
  const pa=Object.assign({},DEF[v],A.b,A.a),pb=Object.assign({},DEF[v],A.b,A.a,A.z);
@@ -550,6 +589,120 @@ function figure(name,cls){
  return `<svg viewBox="0 0 100 100" class="${cls||'fig'}">${inner}</svg>`;
 }
 const ytLink=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(n+' execução academia');
+/* ============================================================
+   FIGURAS DOS EXERCÍCIOS DE CALISTENIA
+   ============================================================ */
+const bar=(x1,y,x2)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${ACC}" stroke-width="5" stroke-linecap="round"/>`;
+const vbar=(x,y1,y2)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${EQ}" stroke-width="5" stroke-linecap="round"/>`;
+const wall=x=>box(x,8,6,78,EQ,3);
+const bench=(x,y,w)=>box(x,y,w,5,EQ,2);
+
+Object.assign(ARCH,{
+ pushup:{v:'side',b:{ax:0,ay:0,ft:28},
+  a:{hx:52,hy:67,t:290,ua:180,fa:180,th:119,sn:119},
+  z:{hx:52,hy:75,t:294,ua:215,fa:150,th:112,sn:112},
+  eq:()=>floor},
+ pushupKnee:{v:'side',b:{ax:0,ay:0,ft:28},
+  a:{hx:50,hy:66,t:290,ua:180,fa:180,th:152,sn:60},
+  z:{hx:50,hy:73,t:294,ua:215,fa:150,th:150,sn:58},
+  eq:()=>floor},
+ pushupIncline:{v:'side',b:{ax:0,ay:0,ft:240},
+  a:{hx:46,hy:52,t:70,ua:180,fa:180,th:232,sn:232},
+  z:{hx:46,hy:58,t:72,ua:150,fa:208,th:230,sn:230},
+  eq:()=>floor+bench(58,70,34)},
+ pushupWall:{v:'side',b:{ax:0,ay:0,th:180,sn:178,ft:92},
+  a:{hx:40,hy:50,t:2,ua:92,fa:92},
+  z:{hx:46,hy:50,t:7,ua:130,fa:55},
+  eq:()=>floor+wall(72)},
+ benchDips:{v:'side',b:{ax:-6,ay:0,t:-10,th:95,sn:168,ft:100},
+  a:{hx:56,hy:66,ua:185,fa:185},
+  z:{hx:56,hy:75,ua:226,fa:134},
+  eq:()=>floor+bench(26,68,24)+box(28,70,5,16,EQ,2)},
+ dipsBar:{v:'side',b:{ax:5,t:-4,th:196,sn:100,ft:60},
+  a:{hx:48,hy:56,ua:178,fa:178},
+  z:{hx:48,hy:66,ua:222,fa:140},
+  eq:(A,B)=>floor+vbar(40,60,86)+vbar(66,60,86)+bar(34,59,47)+bar(59,59,72)},
+ pike:{v:'side',b:{ax:0,ay:0,ft:80},
+  a:{hx:52,hy:48,t:250,ua:200,fa:200,th:150,sn:150},
+  z:{hx:52,hy:46,t:232,ua:225,fa:170,th:148,sn:148},
+  eq:()=>floor},
+ wallShoulder:{v:'side',b:{ax:0,th:180,sn:178,ft:92},
+  a:{hx:40,hy:50,t:0,ua:40,fa:40},
+  z:{hx:46,hy:50,t:4,ua:78,fa:8},
+  eq:()=>floor+wall(72)},
+ pullup:{v:'side',b:{ax:7,t:0,ft:120},
+  a:{hx:50,hy:64,ua:0,fa:0,th:200,sn:120,th2:188,sn2:128},
+  z:{hx:50,hy:49,ua:45,fa:282,th:200,sn:120,th2:188,sn2:128},
+  eq:()=>`<line x1="14" y1="12" x2="86" y2="12" stroke="${ACC}" stroke-width="5" stroke-linecap="round"/>`+vbar(16,12,86)+vbar(84,12,86)+floor},
+ australian:{v:'side',b:{ax:0,ay:0,ft:120},
+  a:{hx:52,hy:74,t:272,ua:0,fa:0,th:92,sn:92},
+  z:{hx:52,hy:70,t:276,ua:22,fa:335,th:94,sn:94},
+  eq:()=>floor+`<line x1="18" y1="46" x2="44" y2="46" stroke="${ACC}" stroke-width="5" stroke-linecap="round"/>`+vbar(20,46,86)+bench(78,80,18)},
+ squatBW:{v:'side',b:{ax:3.5,ft:92},
+  a:{hx:48,hy:50,t:4,th:180,sn:178,ua:95,fa:95},
+  z:{hx:42,hy:64,t:28,th:112,sn:212,ua:92,fa:92},
+  eq:()=>floor},
+ squatHold:{v:'side',b:{ax:3.5,ft:92},
+  a:{hx:46,hy:50,t:4,th:180,sn:178,ua:92,fa:92},
+  z:{hx:42,hy:64,t:22,th:112,sn:212,ua:86,fa:86},
+  eq:()=>floor+vbar(76,34,86)},
+ lunge:{v:'side',b:{ax:3.5,ft:92,ua:176,fa:176},
+  a:{hx:46,hy:52,t:4,th:150,sn:188,th2:214,sn2:150},
+  z:{hx:46,hy:62,t:8,th:126,sn:214,th2:232,sn2:120},
+  eq:()=>floor},
+ pistol:{v:'side',b:{ax:3.5,ft:92,ua:95,fa:95},
+  a:{hx:48,hy:50,t:6,th:180,sn:178,th2:104,sn2:98},
+  z:{hx:42,hy:66,t:34,th:112,sn:214,th2:84,sn2:84},
+  eq:()=>floor},
+ wallSit:{v:'side',b:{ax:3.5,t:0,th:95,sn:178,ft:94,ua:95,fa:95},
+  a:{hx:46,hy:60},z:{hx:46,hy:62},
+  eq:()=>floor+wall(34)},
+ gluteBridge:{v:'side',b:{ax:0,ay:4,ua:250,fa:250,ft:120},
+  a:{hx:50,hy:78,t:272,th:76,sn:168},
+  z:{hx:50,hy:68,t:252,th:86,sn:158},
+  eq:()=>floor},
+ mountainClimber:{v:'side',b:{ax:0,ay:0,ft:28,t:291,ua:180,fa:180},
+  a:{hx:52,hy:68,th:119,sn:119,th2:244,sn2:196},
+  z:{hx:52,hy:68,th:244,sn:196,th2:119,sn2:119},
+  eq:()=>floor},
+ sidePlank:{v:'side',b:{ax:0,ay:0,ft:28},
+  a:{hx:54,hy:62,t:272,ua:356,fa:356,ua2:182,fa2:182,th:94,sn:94,th2:96,sn2:96},
+  z:{hx:54,hy:64,t:274,ua:354,fa:354,ua2:184,fa2:184,th:96,sn:96,th2:98,sn2:98},
+  eq:()=>floor},
+ calfBW:{v:'side',b:{ax:7,t:0,th:180,sn:178,ua:176,fa:176},
+  a:{hx:48,hy:48,ft:92},z:{hx:48,hy:41,ft:54},
+  eq:()=>floor+box(38,80,26,6,EQ,2)},
+ hangRaise:{v:'side',b:{ax:7,t:0,ua:0,fa:0,ft:120},
+  a:{hx:50,hy:64,th:184,sn:182},
+  z:{hx:50,hy:64,th:96,sn:92},
+  eq:()=>`<line x1="14" y1="12" x2="86" y2="12" stroke="${ACC}" stroke-width="5" stroke-linecap="round"/>`+vbar(16,12,86)+vbar(84,12,86)+floor}
+});
+
+/* variação -> figura */
+const CALFIG={
+ 'flexão na parede':'pushupWall','flexão inclinada':'pushupIncline','flexão de joelhos':'pushupKnee',
+ 'meia flexão':'pushupKnee','flexão completa':'pushup','flexão diamante':'pushup',
+ 'flexão diamante de joelhos':'pushupKnee','flexão diamante inclinada':'pushupIncline',
+ 'flexão com mãos largas':'pushup','flexão arqueada parcial':'pushup','flexão arqueada':'pushup',
+ 'dips no banco com joelhos dobrados':'benchDips','dips no banco pernas estendidas':'benchDips',
+ 'dips em apoio elevado':'dipsBar',
+ 'flexão de ombro em pé na parede':'wallShoulder','pike push-up':'pike','pike push-up com pés elevados':'pike',
+ 'australian pull-up':'australian','australian pull-up alta':'australian',
+ 'australian pull-up pés elevados':'australian','australian supinada':'australian',
+ 'barra com faixa de resistência':'pullup','barra negativa':'pullup','barra fixa pronada':'pullup',
+ 'barra supinada com faixa':'pullup','barra supinada':'pullup',
+ 'agachamento apoiado':'squatHold','agachamento livre':'squatBW','agachamento búlgaro':'bulgarian',
+ 'pistol apoiado':'squatHold','pistol (agachamento unilateral)':'pistol','pistol em caixa alta':'pistol',
+ 'afundo estático':'lunge','afundo alternado':'lunge','afundo caminhando':'lunge',
+ 'prancha com joelhos':'plank','prancha':'plank','prancha com um pé elevado':'plank',
+ 'prancha lateral com joelho':'sidePlank','prancha lateral':'sidePlank','prancha lateral com elevação':'sidePlank',
+ 'elevação de joelhos deitado':'legRaise','elevação de pernas deitado':'legRaise',
+ 'elevação de pernas na barra':'hangRaise',
+ 'escalador lento':'mountainClimber','escalador':'mountainClimber','escalador cruzado':'mountainClimber',
+ 'ponte de glúteo':'gluteBridge','ponte de glúteo unilateral':'gluteBridge','ponte com pés elevados':'gluteBridge',
+ 'wall sit apoiado':'wallSit','wall sit':'wallSit','wall sit unilateral':'wallSit',
+ 'panturrilha no chão':'calfBW','panturrilha no degrau':'calfBW','panturrilha unilateral no degrau':'calfBW'
+};
 const DAYS=[
  {k:'seg',l:'Seg',n:'Segunda'},{k:'ter',l:'Ter',n:'Terça'},{k:'qua',l:'Qua',n:'Quarta'},
  {k:'qui',l:'Qui',n:'Quinta'},{k:'sex',l:'Sex',n:'Sexta'},{k:'sab',l:'Sáb',n:'Sábado'},
@@ -756,66 +909,243 @@ const NUTRI=[
    ESTADO
    ============================================================ */
 /* ============================================================
+   CALISTENIA — derivado do ebook "Calistenia do Zero"
+   Divisão semanal espelhando a semana 1 da musculação.
+   Séries/reps/descanso seguem a regra de FORÇA do Capítulo 3
+   ("exercícios mais difíceis, menos repetições, maior descanso").
+   Exercícios marcados add:1 não são citados no PDF — são
+   acréscimos comuns de calistenia para fechar a divisão.
+   ============================================================ */
+
+/* escadas de progressão: do mais fácil ao mais difícil */
+const LADDER={
+ flexao:['Flexão na parede','Flexão inclinada','Flexão de joelhos','Meia flexão','Flexão completa'],
+ diamante:['Flexão diamante de joelhos','Flexão diamante inclinada','Flexão diamante'],
+ archer:['Flexão com mãos largas','Flexão arqueada parcial','Flexão arqueada'],
+ dips:['Dips no banco com joelhos dobrados','Dips no banco pernas estendidas','Dips em apoio elevado'],
+ pike:['Flexão de ombro em pé na parede','Pike push-up','Pike push-up com pés elevados'],
+ barra:['Australian pull-up','Barra com faixa de resistência','Barra negativa','Barra fixa pronada'],
+ supinada:['Australian supinada','Barra supinada com faixa','Barra supinada'],
+ remada:['Australian pull-up alta','Australian pull-up','Australian pull-up pés elevados'],
+ agacho:['Agachamento apoiado','Agachamento livre','Agachamento búlgaro','Pistol apoiado','Pistol (agachamento unilateral)'],
+ afundo:['Afundo estático','Afundo alternado','Afundo caminhando'],
+ pistol:['Agachamento búlgaro','Pistol em caixa alta','Pistol apoiado','Pistol (agachamento unilateral)'],
+ prancha:['Prancha com joelhos','Prancha','Prancha com um pé elevado'],
+ lateral:['Prancha lateral com joelho','Prancha lateral','Prancha lateral com elevação'],
+ legraise:['Elevação de joelhos deitado','Elevação de pernas deitado','Elevação de pernas na barra'],
+ escalador:['Escalador lento','Escalador','Escalador cruzado'],
+ ponte:['Ponte de glúteo','Ponte de glúteo unilateral','Ponte com pés elevados'],
+ wallsit:['Wall sit apoiado','Wall sit','Wall sit unilateral'],
+ pant:['Panturrilha no chão','Panturrilha no degrau','Panturrilha unilateral no degrau']
+};
+
+/* C(chave da escada, séries, reps, descanso, foco, acréscimo?) */
+const C=(k,s,r,d,t,add)=>({k,n:LADDER[k][0],s,r,d,t,add:add?1:0});
+
+const CAL={
+ name:'Calistenia — Força',
+ goal:'Objetivo Força: variações mais difíceis, menos repetições e descanso maior entre as séries. Suba de nível quando fechar todas as séries no topo da faixa.',
+ note:'Progrida trocando a variação, não adicionando repetições sem fim. Aqueça 5-10 min antes e alongue depois.',
+ d:{
+  seg:{m:'Peito, Tríceps, Ombro',ex:[
+   C('flexao',4,'5 – 8',120,'Cotovelos a 45° do corpo'),
+   C('diamante',3,'5 – 8',120,'Mãos juntas, cotovelos rentes'),
+   C('dips',4,'5 – 8',150,'Cotovelos próximos ao corpo'),
+   C('pike',3,'5 – 8',120,'Quadril alto, cabeça entre os braços'),
+   C('prancha',3,'30 – 45s',60,'Corpo reto do calcanhar à cabeça')]},
+  ter:{m:'Pernas',ex:[
+   C('agacho',4,'6 – 10',120,'Quadril na altura dos joelhos'),
+   C('afundo',3,'6 – 10 (cada perna)',90,'Joelho da frente alinhado ao pé'),
+   C('pistol',3,'3 – 6 (cada perna)',150,'Desça controlado, sem despencar'),
+   C('ponte',3,'10 – 15',60,'Contraia o glúteo no topo',1),
+   C('pant',3,'12 – 15',60,'Amplitude total, pausa no topo',1)]},
+  qua:{m:'Costas, Bíceps, Abdômen',ex:[
+   C('barra',4,'4 – 6',150,'Queixo além da barra, sem balançar'),
+   C('supinada',3,'5 – 8',120,'Puxe com as costas, não só o bíceps'),
+   C('remada',3,'8 – 12',90,'Peito em direção à barra'),
+   C('legraise',3,'8 – 12',60,'Lombar pressionada no chão'),
+   C('escalador',3,'20 – 30s',60,'Quadril estável, sem subir'),
+   C('prancha',3,'30 – 45s',60,'Abdômen e glúteo contraídos')]},
+  qui:{m:'Peito, Tríceps, Ombro',ex:[
+   C('archer',4,'4 – 6 (cada lado)',150,'Peso sobre o braço que dobra'),
+   C('flexao',3,'8 – 12',90,'Agora com foco em volume'),
+   C('dips',4,'5 – 8',150,'Desça até 90° no cotovelo'),
+   C('pike',3,'6 – 8',120,'Controle a descida da cabeça'),
+   C('lateral',3,'20 – 30s (cada lado)',60,'Quadril alto, corpo em linha',1)]},
+  sab:{m:'Pernas',ex:[
+   C('agacho',4,'10 – 15',90,'Ritmo controlado, sem travar o joelho'),
+   C('afundo',3,'10 – 12 (cada perna)',90,'Passada longa, tronco ereto'),
+   C('wallsit',3,'30 – 45s',60,'Joelhos a 90°, costas na parede',1),
+   C('ponte',3,'12 – 15',60,'Pausa de 1s no topo',1),
+   C('pant',3,'15 – 20',45,'Pausa no topo',1)]}
+ }};
+
+/* execução e dicas — do Capítulo 2 e da seção bônus do PDF, e
+   descrições equivalentes para as variações de cada escada */
+const CHOW={
+'flexão completa':{mus:'Peitoral, Tríceps, Ombro, Core',ex:['Deitado de barriga para baixo, mãos um pouco mais largas que os ombros e pés juntos.','Mantenha o corpo alinhado da cabeça aos pés, sem deixar o quadril afundar nem subir.','Abaixe dobrando os cotovelos até o peito quase tocar o chão e empurre de volta até estender os braços.'],tip:'Não abra os cotovelos totalmente para os lados: mantenha cerca de 45° em relação ao corpo. Inspire na descida, expire na subida.'},
+'meia flexão':{mus:'Peitoral, Tríceps, Core',ex:['Posição de flexão com os joelhos no chão e os pés elevados.','Abaixe até o peito quase tocar o chão e volte estendendo os braços.'],tip:'É a transição para a flexão completa. Mantenha o corpo alinhado da cabeça aos joelhos.'},
+'flexão de joelhos':{mus:'Peitoral, Tríceps',ex:['De barriga para baixo, mãos no chão um pouco mais largas que os ombros.','Dobre os joelhos e mantenha os pés elevados, apoiando-se nos joelhos e nas mãos.','Abaixe o corpo até o peito quase tocar o chão e empurre de volta.'],tip:'Não deixe o quadril cair nem subir. Mantenha a linha da cabeça aos joelhos.'},
+'flexão inclinada':{mus:'Peitoral, Tríceps',ex:['Apoie as mãos numa superfície firme na altura da cintura, pés afastados para trás.','Desça o peito em direção ao apoio dobrando os cotovelos e empurre de volta.'],tip:'Quanto mais alto o apoio, mais fácil. Vá baixando a altura conforme ganha força.'},
+'flexão na parede':{mus:'Peitoral, Tríceps',ex:['Em pé de frente para a parede, pés na largura do quadril.','Mãos na parede na altura dos ombros, dedos para cima.','Dobre os cotovelos levando o corpo à parede com controle e empurre de volta.'],tip:'É a progressão mais leve, ideal para aprender o movimento e fortalecer aos poucos.'},
+'flexão diamante':{mus:'Tríceps, Peitoral',ex:['Posição de flexão com as mãos juntas sob o peito, polegares e indicadores formando um triângulo.','Desça com os cotovelos rentes ao corpo até o peito tocar as mãos e empurre de volta.'],tip:'Mais exigente para o tríceps. Se os punhos incomodarem, afaste um pouco as mãos.'},
+'flexão diamante de joelhos':{mus:'Tríceps, Peitoral',ex:['Mãos juntas sob o peito, joelhos apoiados no chão.','Desça com os cotovelos rentes ao corpo e empurre de volta.'],tip:'Mantenha o tronco firme; não deixe o quadril afundar.'},
+'flexão diamante inclinada':{mus:'Tríceps, Peitoral',ex:['Mãos juntas sobre um apoio elevado, corpo estendido.','Desça com os cotovelos rentes ao corpo e empurre de volta.'],tip:'Baixe a altura do apoio conforme ficar fácil.'},
+'flexão arqueada':{mus:'Peitoral, Tríceps',ex:['Posição de flexão com as mãos bem mais largas que os ombros.','Desça deslocando o peso para um dos braços, dobrando esse cotovelo e mantendo o outro braço estendido.','Empurre de volta e alterne o lado.'],tip:'É um passo em direção à flexão com um braço. Mantenha o quadril estável, sem girar.'},
+'flexão arqueada parcial':{mus:'Peitoral, Tríceps',ex:['Mãos largas, desloque parte do peso para um braço, sem estender totalmente o outro.','Alterne os lados a cada repetição.'],tip:'Aumente o deslocamento de peso aos poucos.'},
+'flexão com mãos largas':{mus:'Peitoral',ex:['Flexão com as mãos bem mais largas que os ombros.','Desça até o peito quase tocar o chão e empurre de volta.'],tip:'Prepara os ombros para a flexão arqueada.'},
+'dips em apoio elevado':{mus:'Tríceps, Peitoral inferior, Ombro',ex:['Apoie as mãos em duas superfícies firmes na largura dos ombros, braços estendidos.','Flexione os cotovelos até chegar a cerca de 90° e empurre de volta até estender os braços.'],tip:'Mantenha os cotovelos próximos ao corpo, sem abrir para os lados.'},
+'dips no banco pernas estendidas':{mus:'Tríceps',ex:['Mãos na borda de um banco atrás do corpo, pernas estendidas à frente.','Desça dobrando os cotovelos até cerca de 90° e empurre de volta.'],tip:'Quanto mais longe os pés, mais difícil. Não deixe os ombros subirem até as orelhas.'},
+'dips no banco com joelhos dobrados':{mus:'Tríceps',ex:['Mãos na borda de um banco atrás do corpo, joelhos dobrados e pés apoiados perto.','Desça dobrando os cotovelos e empurre de volta.'],tip:'Versão mais leve. Mantenha as costas próximas ao banco.'},
+'pike push-up':{mus:'Ombro, Tríceps',ex:['Da posição de flexão, caminhe os pés para perto das mãos até o quadril ficar bem alto, formando um V invertido.','Dobre os cotovelos levando a cabeça em direção ao chão, entre as mãos.','Empurre de volta até estender os braços.'],tip:'Quanto mais vertical o tronco, mais o ombro trabalha. Controle a descida da cabeça.'},
+'pike push-up com pés elevados':{mus:'Ombro, Tríceps',ex:['Mesma posição do pike, com os pés sobre um apoio elevado.','Desça a cabeça em direção ao chão e empurre de volta.'],tip:'Deixa o tronco mais vertical e aumenta a exigência do ombro.'},
+'flexão de ombro em pé na parede':{mus:'Ombro',ex:['De frente para a parede, mãos na altura dos ombros e um pouco acima.','Dobre os cotovelos levando a cabeça à parede e empurre de volta.'],tip:'Versão inicial para aprender o padrão de empurrar acima da cabeça.'},
+'barra fixa pronada':{mus:'Grande dorsal, Bíceps, Core',ex:['Pendure-se na barra com as palmas voltadas para frente, braços estendidos e ombros relaxados.','Puxe o corpo para cima levando o queixo além da barra, com o core contraído.','Desça de forma controlada até estender os braços novamente.'],tip:'Evite balançar o corpo. Puxe com os músculos das costas, não só com o bíceps.'},
+'barra negativa':{mus:'Grande dorsal, Bíceps',ex:['Suba até o queixo passar a barra usando um apoio ou um salto.','Desça o mais devagar que conseguir, de 3 a 5 segundos, até estender os braços.'],tip:'A fase de descida constrói a força necessária para a primeira barra completa.'},
+'barra com faixa de resistência':{mus:'Grande dorsal, Bíceps',ex:['Prenda a faixa na barra e apoie o joelho ou o pé nela.','Puxe o corpo para cima até o queixo passar a barra e desça controlado.'],tip:'Use a faixa mais grossa no começo e vá reduzindo a assistência.'},
+'australian pull-up':{mus:'Costas, Bíceps',ex:['Segure uma barra baixa com o corpo estendido embaixo dela, calcanhares no chão.','Puxe o peito em direção à barra mantendo o corpo reto.','Desça controlado até estender os braços.'],tip:'Quanto mais horizontal o corpo, mais difícil. É a porta de entrada para a barra fixa.'},
+'australian pull-up alta':{mus:'Costas, Bíceps',ex:['Mesma execução, com a barra mais alta e o corpo mais em pé.','Puxe o peito à barra e desça controlado.'],tip:'Versão mais leve: quanto mais em pé, menos peso nos braços.'},
+'australian pull-up pés elevados':{mus:'Costas, Bíceps',ex:['Mesma execução, com os pés apoiados num banco na altura da barra.','Puxe o peito à barra mantendo o corpo em linha.'],tip:'Deixa o corpo horizontal e aumenta bastante a exigência.'},
+'barra supinada':{mus:'Bíceps, Grande dorsal',ex:['Pendure-se na barra com as palmas voltadas para você, na largura dos ombros.','Puxe o corpo até o queixo passar a barra e desça controlado.'],tip:'A pegada supinada recruta mais o bíceps. Mantenha o core firme.'},
+'barra supinada com faixa':{mus:'Bíceps, Grande dorsal',ex:['Pegada supinada com a faixa apoiando o joelho ou o pé.','Puxe até o queixo passar a barra e desça controlado.'],tip:'Reduza a espessura da faixa conforme ganha força.'},
+'australian supinada':{mus:'Bíceps, Costas',ex:['Barra baixa, pegada supinada, corpo estendido embaixo.','Puxe o peito à barra e desça controlado.'],tip:'Mantenha os cotovelos próximos ao corpo.'},
+'agachamento livre':{mus:'Quadríceps, Glúteos',ex:['Em pé, pés na largura dos ombros e dedos levemente para fora.','Agache dobrando joelhos e quadris, como se fosse sentar numa cadeira invisível.','Desça até o quadril ficar na altura dos joelhos ou abaixo e empurre os pés contra o chão para subir.'],tip:'Peito aberto e costas retas. Os joelhos acompanham a direção dos pés e não ultrapassam a linha deles.'},
+'agachamento apoiado':{mus:'Quadríceps, Glúteos',ex:['Segure um apoio firme à frente na altura do peito.','Agache até o quadril chegar à altura dos joelhos, usando o apoio só para equilíbrio.','Empurre os pés contra o chão para subir.'],tip:'Use o apoio o mínimo possível: ele é para o equilíbrio, não para puxar.'},
+'agachamento búlgaro':{mus:'Quadríceps, Glúteos',ex:['Um pé à frente e o outro apoiado atrás sobre um banco.','Desça dobrando o joelho da frente até a coxa ficar paralela ao chão.','Empurre pelo calcanhar da frente para subir.'],tip:'Tronco ereto e joelho da frente alinhado ao pé.'},
+'pistol (agachamento unilateral)':{mus:'Quadríceps, Glúteos, Core',ex:['Em pé sobre uma perna, com a outra estendida à frente.','Desça controlado até o quadril ficar perto do calcanhar, mantendo o calcanhar de apoio no chão.','Empurre o pé contra o chão para subir.'],tip:'Exige força e mobilidade. Use as progressões até conseguir a versão completa.'},
+'pistol apoiado':{mus:'Quadríceps, Glúteos',ex:['Segure um apoio firme à frente e estenda uma perna.','Desça sobre a perna de apoio usando as mãos só para equilíbrio e suba.'],tip:'Vá reduzindo a ajuda das mãos a cada semana.'},
+'pistol em caixa alta':{mus:'Quadríceps, Glúteos',ex:['Sente-se numa superfície elevada, estenda uma perna à frente.','Levante-se usando só a perna de apoio e sente de volta controlado.'],tip:'Baixe a altura do apoio conforme ficar fácil.'},
+'afundo alternado':{mus:'Quadríceps, Glúteos',ex:['Em pé, dê um passo à frente e desça até o joelho de trás quase tocar o chão.','Empurre pelo calcanhar da frente para voltar e alterne a perna.'],tip:'Joelho da frente alinhado ao pé, sem ultrapassar a ponta.'},
+'afundo estático':{mus:'Quadríceps, Glúteos',ex:['Posição de passada, um pé à frente e um atrás, sem trocar de lugar.','Desça e suba mantendo a mesma posição dos pés, depois troque o lado.'],tip:'Mais estável que o alternado. Bom para aprender o movimento.'},
+'afundo caminhando':{mus:'Quadríceps, Glúteos',ex:['Dê um passo à frente e desça até o joelho de trás quase tocar o chão.','Suba trazendo o pé de trás para a frente e repita, avançando pelo espaço.'],tip:'Mantenha o tronco ereto e o passo longo o bastante para proteger o joelho.'},
+'prancha':{mus:'Core (abdômen, lombar, oblíquos)',ex:['Posição de flexão, mas com os cotovelos no chão alinhados com os ombros.','Mantenha o corpo reto do calcanhar à cabeça, sem deixar o quadril subir nem cair.','Contraia o abdômen e o glúteo e segure pelo tempo estipulado.'],tip:'Não deixe a cabeça cair nem o pescoço tensionar: o olhar fica levemente para o chão.'},
+'prancha com joelhos':{mus:'Core',ex:['Mesma posição da prancha, com os joelhos apoiados no chão.','Mantenha a linha da cabeça aos joelhos e contraia o abdômen.'],tip:'Versão inicial para segurar mais tempo com boa forma.'},
+'prancha com um pé elevado':{mus:'Core, Glúteos',ex:['Da prancha, levante um pé alguns centímetros do chão.','Segure pelo tempo e troque o lado na metade.'],tip:'Não deixe o quadril girar quando levantar o pé.'},
+'prancha lateral':{mus:'Oblíquos, Core',ex:['Deite de lado apoiado no antebraço, cotovelo sob o ombro.','Eleve o quadril até o corpo formar uma linha reta e segure.'],tip:'Quadril alto e ombro longe da orelha. Troque o lado.'},
+'prancha lateral com joelho':{mus:'Oblíquos',ex:['De lado, apoiado no antebraço e no joelho dobrado.','Eleve o quadril até alinhar o corpo e segure.'],tip:'Versão mais leve para segurar mais tempo.'},
+'prancha lateral com elevação':{mus:'Oblíquos, Glúteo médio',ex:['Na prancha lateral, eleve a perna de cima e segure.','Mantenha o quadril alto durante todo o tempo.'],tip:'Só avance para cá quando a prancha lateral comum estiver firme.'},
+'elevação de pernas deitado':{mus:'Abdômen inferior',ex:['Deitado de costas, mãos ao lado do corpo ou sob o quadril.','Eleve as pernas estendidas até a vertical e desça controlado sem tocar o chão.'],tip:'Mantenha a lombar pressionada contra o chão. Sem impulso.'},
+'elevação de joelhos deitado':{mus:'Abdômen inferior',ex:['Deitado de costas, joelhos dobrados.','Traga os joelhos em direção ao peito e desça controlado.'],tip:'Versão mais leve. Controle a descida.'},
+'elevação de pernas na barra':{mus:'Abdômen inferior, Core',ex:['Pendurado na barra com os braços estendidos.','Eleve as pernas até a altura do quadril ou acima, sem balançar.','Desça controlado.'],tip:'Comece com os joelhos dobrados e vá estendendo as pernas conforme ganha força.'},
+'escalador':{mus:'Core, Ombro, Cardio',ex:['Posição de flexão com os braços estendidos.','Traga um joelho em direção ao peito e alterne as pernas em ritmo contínuo.'],tip:'Quadril estável, sem subir e descer. Mantenha o abdômen contraído.'},
+'escalador lento':{mus:'Core, Ombro',ex:['Posição de flexão, traga um joelho ao peito e segure 1 segundo.','Volte e alterne as pernas.'],tip:'Ritmo lento para aprender a manter o quadril estável.'},
+'escalador cruzado':{mus:'Oblíquos, Core',ex:['Posição de flexão, leve o joelho em direção ao cotovelo oposto.','Alterne os lados em ritmo contínuo.'],tip:'Gire a partir do tronco, não só da perna.'},
+'ponte de glúteo':{mus:'Glúteos, Isquiotibiais',ex:['Deitado de costas, joelhos dobrados e pés apoiados no chão.','Eleve o quadril até o corpo formar uma linha dos joelhos aos ombros, contraindo o glúteo.','Desça controlado sem encostar totalmente.'],tip:'Empurre pelos calcanhares e evite forçar a lombar.'},
+'ponte de glúteo unilateral':{mus:'Glúteos',ex:['Da ponte, estenda uma perna e eleve o quadril apoiado só na outra.','Troque o lado.'],tip:'Mantenha o quadril nivelado dos dois lados.'},
+'ponte com pés elevados':{mus:'Glúteos, Isquiotibiais',ex:['Pés apoiados num banco, joelhos dobrados.','Eleve o quadril até alinhar o corpo e desça controlado.'],tip:'Amplitude maior e mais exigência do posterior.'},
+'wall sit':{mus:'Quadríceps',ex:['Costas apoiadas na parede, desça até os joelhos ficarem a 90°.','Segure a posição pelo tempo estipulado.'],tip:'Joelhos alinhados aos pés e peso distribuído nos calcanhares.'},
+'wall sit apoiado':{mus:'Quadríceps',ex:['Costas na parede, desça até cerca de 120° nos joelhos.','Segure pelo tempo.'],tip:'Vá descendo mais a cada semana até chegar a 90°.'},
+'wall sit unilateral':{mus:'Quadríceps',ex:['Na posição de wall sit, estenda uma perna à frente.','Segure e troque o lado.'],tip:'Só avance quando aguentar o wall sit comum com folga.'},
+'panturrilha no degrau':{mus:'Panturrilha',ex:['Ponta dos pés num degrau, calcanhares para fora.','Desça os calcanhares o máximo possível e suba na ponta dos pés.'],tip:'Amplitude total e pausa de 1s no topo.'},
+'panturrilha no chão':{mus:'Panturrilha',ex:['Em pé no chão, suba na ponta dos pés e desça controlado.'],tip:'Versão inicial, sem a fase de alongamento do degrau.'},
+'panturrilha unilateral no degrau':{mus:'Panturrilha',ex:['Ponta de um pé no degrau, a outra perna livre.','Desça o calcanhar e suba na ponta do pé, depois troque.'],tip:'Segure num apoio só para equilíbrio.'}
+};
+
+/* princípios do PDF */
+const CPRINC=[
+ ['Aquecimento','5-10 min de movimentos articulares e aeróbicos leves antes do treino.'],
+ ['Alongamento','Alongue depois do treino para evitar rigidez e encurtamento.'],
+ ['Respiração','Expire na fase de esforço (subida) e inspire na fase de recuperação (descida).'],
+ ['Postura','Coluna neutra, core engajado e joelhos alinhados aos pés.'],
+ ['Progressão','Troque por variações mais difíceis em vez de só somar repetições.'],
+ ['Escute o corpo','Dor diferente do desconforto normal: pare e investigue.'],
+ ['Descanso','O descanso faz parte do treino: é quando o músculo se reconstrói.']];
+
+const CMOTIV=[
+ ['Metas claras','Curto, médio e longo prazo. Metas pequenas criam sensação de progresso.'],
+ ['Rotina','Dia e horário fixos transformam o treino em hábito.'],
+ ['Micro metas','Na falta de vontade: "só 5 minutos". Começar costuma puxar o resto.'],
+ ['Celebre','Comemore cada avanço, não só o objetivo final.'],
+ ['Progresso, não perfeição','O crescimento não é linear. Compare-se com você mesmo.'],
+ ['Paciência','Resultados em calistenia levam tempo e vêm da persistência.']];
+/* ============================================================
    ESTADO
    ============================================================ */
 const KEY='treino12s.v1';
-let S={week:1,day:null,log:{}};
+let S={week:1,day:null,log:{},prog:'musc',lvl:{},calWeek:1};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+if(!S.prog)S.prog='musc';
+if(!S.lvl)S.lvl={};
+if(!S.calWeek)S.calWeek=1;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const todayKey=()=>DAYS[(new Date().getDay()+6)%7].k;
 if(!S.day)S.day=todayKey();
 let tab='treino',FI=null;
 
+/* ---------- programas ---------- */
+const isCal=()=>S.prog==='cal';
+const maxWeek=()=>isCal()?52:12;
+const week=()=>isCal()?S.calWeek:S.week;
+const setWeek=w=>{if(isCal())S.calWeek=w;else S.week=w};
 const blockOf=w=>w<=4?BLOCKS[0]:w<=8?BLOCKS[1]:BLOCKS[2];
-const sid=(w,d)=>'w'+w+'_'+d;
+const progOf=w=>isCal()?CAL:blockOf(w);
+const dayDef=(w,d)=>(isCal()?CAL.d[d]:blockOf(w).d[d]);
+const sid=(w,d)=>(isCal()?'c':'')+'w'+w+'_'+d;
 const dayName=k=>DAYS.find(d=>d.k===k).n;
+/* nível padrão de cada escada de progressão */
+const LVLDEF={flexao:3,diamante:1,archer:0,dips:1,pike:1,barra:0,supinada:0,remada:1,
+ agacho:1,afundo:1,pistol:0,prancha:1,lateral:1,legraise:1,escalador:1,ponte:0,wallsit:1,pant:1};
+const lvlOf=k=>S.lvl[k]!=null?S.lvl[k]:(LVLDEF[k]||0);
+const exName=e=>e.k?LADDER[e.k][lvlOf(e.k)]:e.n;
+const exHow=e=>(e.k?CHOW[exName(e).toLowerCase()]:HOW[e.n.toLowerCase()]);
+
 function sess(w,d){const k=sid(w,d);if(!S.log[k])S.log[k]={ex:{},date:null};return S.log[k]}
 function setsOf(w,d,i,n){const s=sess(w,d),k=String(i);
  if(!s.ex[k])s.ex[k]=[];
  while(s.ex[k].length<n)s.ex[k].push({kg:'',r:'',ok:false});
  return s.ex[k]}
 const exDone=a=>a.length>0&&a.every(x=>x.ok);
-const touch=()=>{const s=sess(S.week,S.day);if(!s.date)s.date=new Date().toISOString()};
+const touch=()=>{const s=sess(week(),S.day);if(!s.date)s.date=new Date().toISOString()};
 function dayProgress(w,d){
- const day=blockOf(w).d[d];if(!day)return null;
+ const day=dayDef(w,d);if(!day)return null;
  const s=S.log[sid(w,d)];let n=0;
  day.ex.forEach((e,i)=>{const a=s&&s.ex[String(i)];if(a&&exDone(a))n++});
  return{done:n,total:day.ex.length}}
 
+/* topo da faixa de repetições, para sugerir subida de nível */
+function topReps(r){const m=(r+'').match(/(\d+)\s*[–-]\s*(\d+)/);return m?parseInt(m[2]):parseInt(r)||0}
+function readyUp(e,arr){
+ if(!e.k||lvlOf(e.k)>=LADDER[e.k].length-1)return false;
+ const top=topReps(e.r);if(!top)return false;
+ return arr.length>0&&arr.every(x=>x.ok&&(parseInt(x.r)||0)>=top)}
+
 function lastOf(name,curW,curD,si){
- for(let w=12;w>=1;w--){
+ for(let w=maxWeek();w>=1;w--){
   for(const d of ['sab','qui','qua','ter','seg']){
    if(w===curW&&d===curD)continue;
    const s=S.log[sid(w,d)];if(!s)continue;
-   const day=blockOf(w).d[d];if(!day)continue;
+   const day=dayDef(w,d);if(!day)continue;
    for(let i=0;i<day.ex.length;i++){
-    if(day.ex[i].n!==name)continue;
+    const nm=day.ex[i].k?(s.ex[String(i)]&&s.ex[String(i)][0]&&s.ex[String(i)][0].lv)||exName(day.ex[i]):day.ex[i].n;
+    if(nm!==name)continue;
     const arr=s.ex[String(i)];if(!arr)continue;
     const r=arr[si]||arr[arr.length-1];
-    if(r&&r.kg)return{kg:r.kg,r:r.r,w:w}}}}
+    if(r&&(r.kg||r.r))return{kg:r.kg,r:r.r,w:w}}}}
  return null}
 function histOf(name){
  const out=[];
- for(let w=1;w<=12;w++)for(const d of ['seg','ter','qua','qui','sab']){
+ for(let w=1;w<=maxWeek();w++)for(const d of ['seg','ter','qua','qui','sab']){
   const s=S.log[sid(w,d)];if(!s)continue;
-  const day=blockOf(w).d[d];if(!day)continue;
+  const day=dayDef(w,d);if(!day)continue;
   day.ex.forEach((e,i)=>{
-   if(e.n!==name)return;
    const arr=s.ex[String(i)];if(!arr)return;
+   const nm=e.k?((arr[0]&&arr[0].lv)||exName(e)):e.n;
+   if(nm!==name)return;
    let vol=0,top=0,any=false;
    arr.forEach(r=>{const kg=parseFloat((r.kg+'').replace(',','.'))||0,rp=parseInt(r.r)||0;
-    if(kg){any=true;top=Math.max(top,kg);vol+=kg*(rp||1)}});
+    if(isCal()){if(rp){any=true;top=Math.max(top,rp);vol+=rp}}
+    else if(kg){any=true;top=Math.max(top,kg);vol+=kg*(rp||1)}});
    if(any)out.push({w,vol,top})})}
  return out}
 function totals(){
  let tr=0,sets=0,vol=0;
- for(let w=1;w<=12;w++)for(const d of ['seg','ter','qua','qui','sab']){
+ for(let w=1;w<=maxWeek();w++)for(const d of ['seg','ter','qua','qui','sab']){
   const p=dayProgress(w,d);if(p&&p.done===p.total&&p.total)tr++;
   const s=S.log[sid(w,d)];if(!s)continue;
   Object.values(s.ex).forEach(a=>a.forEach(r=>{
    if(r.ok)sets++;
    const kg=parseFloat((r.kg+'').replace(',','.'))||0,rp=parseInt(r.r)||0;
-   vol+=kg*rp}))}
+   vol+=isCal()?rp:kg*rp}))}
  return{tr,sets,vol}}
 
 /* ============================================================
@@ -834,7 +1164,7 @@ function beep(n=3){
  }catch(e){}
  try{navigator.vibrate&&navigator.vibrate([130,70,130,70,240])}catch(e){}}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');
- clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1900)}
+ clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2100)}
 function esc(s){return(s+'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ============================================================
@@ -865,82 +1195,96 @@ function stopRest(silent){if(RT){clearInterval(RT.id);RT=null}
    HEADER + NAV
    ============================================================ */
 function renderBar(){
- const b=blockOf(S.week),day=b.d[S.day];
+ const day=dayDef(week(),S.day);
  document.getElementById('hTitle').childNodes[0].nodeValue=
   day?day.m:(S.day==='sex'?'Descanso ativo':'Descanso total');
- document.getElementById('hSub').textContent='Bloco '+b.id+' · '+dayName(S.day);
- document.getElementById('hWn').textContent=S.week}
-function shiftWeek(n){S.week=Math.max(1,Math.min(12,S.week+n));save();render();
+ document.getElementById('hSub').textContent=
+  (isCal()?'Calistenia':'Bloco '+blockOf(S.week).id)+' · '+dayName(S.day);
+ document.getElementById('hWn').textContent=week();
+ document.getElementById('pm').classList.toggle('on',!isCal());
+ document.getElementById('pc').classList.toggle('on',isCal())}
+function setProg(p){
+ if(S.prog===p)return;
+ S.prog=p;S.day=todayKey();save();
+ if(tab==='tecnicas'||tab==='guia')tab='treino';
+ go(tab);toast(p==='cal'?'Calistenia':'Musculação')}
+function shiftWeek(n){setWeek(Math.max(1,Math.min(maxWeek(),week()+n)));save();render();
  document.scrollingElement.scrollTop=0}
 function go(t){tab=t;['treino','tecnicas','progresso','guia'].forEach(x=>
  document.getElementById('nav-'+x).classList.toggle('on',x===t));
+ document.getElementById('nav-tecnicas').lastChild.nodeValue=isCal()?'Níveis':'Técnicas';
  render();document.scrollingElement.scrollTop=0}
 function render(){
  renderBar();
  document.getElementById('view').innerHTML=
   ({treino:vTreino,tecnicas:vTech,progresso:vProg,guia:vGuia})[tab]();
- if(tab==='treino')wireTreino()}
+ if(tab==='treino')wireTreino();
+ if(tab==='tecnicas'&&isCal())wireLadders();
+ if(tab==='guia')document.querySelectorAll('#view [data-how]').forEach(b=>
+  b.onclick=()=>howSheet(b.dataset.how))}
 
 /* ============================================================
    ABA TREINO
    ============================================================ */
 function ringSVG(p,size){
- const r=(size||62)/2-4,c=2*Math.PI*r;
- return `<svg width="${size||62}" height="${size||62}">
-  <circle cx="${(size||62)/2}" cy="${(size||62)/2}" r="${r}" stroke="#2a2a36" stroke-width="5" fill="none"/>
-  <circle cx="${(size||62)/2}" cy="${(size||62)/2}" r="${r}" stroke="#d7f25a" stroke-width="5" fill="none"
+ const s=size||62,r=s/2-4,c=2*Math.PI*r;
+ return `<svg width="${s}" height="${s}">
+  <circle cx="${s/2}" cy="${s/2}" r="${r}" stroke="#2a2a36" stroke-width="5" fill="none"/>
+  <circle cx="${s/2}" cy="${s/2}" r="${r}" stroke="#d7f25a" stroke-width="5" fill="none"
    stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg>`}
 function dayStrip(){
- const b=blockOf(S.week);
  return `<div class="days">`+DAYS.map(d=>{
-  const p=dayProgress(S.week,d.k),full=p&&p.done===p.total&&p.total;
+  const def=dayDef(week(),d.k),p=dayProgress(week(),d.k),full=p&&p.done===p.total&&p.total;
   return `<button class="day ${d.k===S.day?'on':''}" data-day="${d.k}">
-   <b>${d.l}</b><span>${b.d[d.k]?(b.d[d.k].m.split(',')[0].slice(0,6)):'off'}</span>
+   <b>${d.l}</b><span>${def?def.m.split(',')[0].slice(0,6):'off'}</span>
    ${full?'<i class="dot"></i>':''}</button>`}).join('')+`</div>`}
 
 function vTreino(){
- const b=blockOf(S.week),day=b.d[S.day];
+ const w=week(),day=dayDef(w,S.day),P=progOf(w);
  if(!day){
   const rest=S.day==='sex'
    ?{ic:'🚶',t:'Descanso ativo',p:'Caminhada leve e alongamento. Hoje o trabalho é recuperar.'}
    :{ic:'😴',t:'Descanso total',p:'Sono de qualidade e nutrição adequada fazem parte do treino.'};
   return dayStrip()+`<div class="restday"><div class="ic">${rest.ic}</div>
    <h3>${rest.t}</h3><p>${rest.p}</p></div>
-   <div class="note">Troca aplicada: sexta é descanso ativo e o treino de pernas foi para o sábado.</div>`}
+   <div class="note">${isCal()?'O descanso é tão importante quanto o treino: é quando o músculo se reconstrói.'
+    :'Troca aplicada: sexta é descanso ativo e o treino de pernas foi para o sábado.'}</div>`}
 
- const p=dayProgress(S.week,S.day),frac=p.total?p.done/p.total:0;
- const started=p.done>0;
- let firstOpen=0;day.ex.forEach((e,i)=>{if(exDone(setsOf(S.week,S.day,i,e.s))&&firstOpen===i)firstOpen=i+1});
+ const p=dayProgress(w,S.day),frac=p.total?p.done/p.total:0,started=p.done>0;
+ let firstOpen=0;day.ex.forEach((e,i)=>{if(exDone(setsOf(w,S.day,i,e.s))&&firstOpen===i)firstOpen=i+1});
  if(firstOpen>=day.ex.length)firstOpen=0;
 
  let h=`<div class="hero">
-  <div class="tag">Bloco ${b.id} · Semana ${S.week}</div>
+  <div class="tag">${isCal()?'Calistenia · Força':'Bloco '+P.id} · Semana ${w}</div>
   <h1>${esc(day.m)}</h1>
-  <div class="sub">${dayName(S.day)} · ${day.ex.length} exercícios · ${esc(b.name)}</div>
+  <div class="sub">${dayName(S.day)} · ${day.ex.length} exercícios · ${esc(isCal()?'Peso do corpo':P.name)}</div>
   <div class="herorow">
    <div class="ring">${ringSVG(frac)}<div class="lbl">${Math.round(frac*100)}%</div></div>
    <div class="hstat"><b>${p.done} de ${p.total} concluídos</b>
-    <span>${frac===1?'Treino finalizado hoje 💪':started?'Continue de onde parou':'Toque abaixo para começar'}</span></div>
+    <span>${frac===1?'Treino finalizado 💪':started?'Continue de onde parou':'Toque abaixo para começar'}</span></div>
   </div>
   <button class="cta ${frac===1?'sec':''}" data-open="${firstOpen}">
    ${frac===1?'Revisar treino':started?'Continuar treino':'Iniciar treino'}</button>
  </div>`+dayStrip();
 
- h+=`<h2 class="sec">Exercícios<em>${S.week===1||S.week===5||S.week===9?'novo bloco':'semana '+S.week}</em></h2>`;
+ h+=`<h2 class="sec">Exercícios<em>${isCal()?'nível atual':'semana '+w}</em></h2>`;
  day.ex.forEach((e,i)=>{
-  const arr=setsOf(S.week,S.day,i,e.s),ok=exDone(arr),T=techOf(e.t);
+  const arr=setsOf(w,S.day,i,e.s),ok=exDone(arr),T=isCal()?null:techOf(e.t),nm=exName(e);
   h+=`<button class="row ${ok?'done':''}" data-open="${i}">
-   <div class="thumb">${figure(e.n)}</div>
-   <div class="rbody"><b>${esc(e.n)}</b>
+   <div class="thumb">${figure(nm)}</div>
+   <div class="rbody"><b>${esc(nm)}</b>
     <div class="rmeta"><span class="pill rep">${e.s} × ${esc(e.r)}</span>
-     <span class="pill">⏱ ${e.d}s</span>${T?`<span class="pill tec">${T.proto.label}</span>`:''}</div>
+     <span class="pill">⏱ ${e.d}s</span>
+     ${T?`<span class="pill tec">${T.proto.label}</span>`:''}
+     ${e.k?`<span class="pill lvl">Nível ${lvlOf(e.k)+1}/${LADDER[e.k].length}</span>`:''}
+     ${e.add?`<span class="pill add">+</span>`:''}</div>
     <div class="dots">${arr.map(r=>`<i class="${r.ok?'on':''}"></i>`).join('')}</div>
    </div><div class="chev">${ok?'✓':'›'}</div></button>`});
 
  h+=`<div class="brow" style="margin-top:14px">
    <button class="btn" onclick="markAll()">Marcar tudo</button>
    <button class="btn ghost" onclick="clearDay()">Limpar dia</button></div>
-  <div class="note">${esc(S.week===1||S.week===5||S.week===9?b.goal:b.note)}</div>`;
+  <div class="note">${esc(isCal()?CAL.goal:(w===1||w===5||w===9?P.goal:P.note))}</div>`;
  return h}
 
 function wireTreino(){
@@ -949,18 +1293,18 @@ function wireTreino(){
  document.querySelectorAll('#view [data-open]').forEach(b=>b.onclick=()=>openFocus(+b.dataset.open))}
 
 function markAll(){
- const b=blockOf(S.week);
- b.d[S.day].ex.forEach((e,i)=>setsOf(S.week,S.day,i,e.s).forEach(r=>r.ok=true));
+ const w=week();
+ dayDef(w,S.day).ex.forEach((e,i)=>setsOf(w,S.day,i,e.s).forEach(r=>{r.ok=true;if(e.k&&!r.lv)r.lv=exName(e)}));
  touch();save();render();toast('Treino marcado')}
 function clearDay(){
- if(!confirm('Apagar cargas e marcações deste dia?'))return;
- delete S.log[sid(S.week,S.day)];save();render();toast('Dia limpo')}
+ if(!confirm('Apagar os registros deste dia?'))return;
+ delete S.log[sid(week(),S.day)];save();render();toast('Dia limpo')}
 
 /* ============================================================
    FOCO NO EXERCÍCIO
    ============================================================ */
 function openFocus(i){
- const day=blockOf(S.week).d[S.day];if(!day)return;
+ const day=dayDef(week(),S.day);if(!day)return;
  FI=Math.max(0,Math.min(day.ex.length-1,i));
  document.getElementById('focus').classList.add('on');
  document.getElementById('timer').classList.add('foc');
@@ -970,42 +1314,53 @@ function closeFocus(){FI=null;
  document.getElementById('timer').classList.remove('foc');
  render()}
 function focusStep(d){
- const day=blockOf(S.week).d[S.day];
- const n=FI+d;
+ const day=dayDef(week(),S.day),n=FI+d;
  if(n<0)return;
  if(n>=day.ex.length){closeFocus();toast('Treino concluído! 💪');beep(2);return}
  FI=n;renderFocus();document.getElementById('fbody').scrollTop=0}
 
 function renderFocus(){
- const day=blockOf(S.week).d[S.day],e=day.ex[FI];
- const arr=setsOf(S.week,S.day,FI,e.s),T=techOf(e.t);
- const info=HOW[e.n.toLowerCase()];
- document.getElementById('fhName').textContent=e.n;
+ const w=week(),day=dayDef(w,S.day),e=day.ex[FI];
+ const arr=setsOf(w,S.day,FI,e.s),T=isCal()?null:techOf(e.t);
+ const nm=exName(e),info=exHow(e),cal=isCal();
+ document.getElementById('fhName').textContent=nm;
  document.getElementById('fhPos').textContent='Exercício '+(FI+1)+' de '+day.ex.length+' · '+day.m;
  document.getElementById('fPrev').disabled=FI===0;
  document.getElementById('fNext').textContent=FI===day.ex.length-1?'Finalizar treino':'Próximo exercício';
 
- let h=`<div class="stage">${figure(e.n)}
+ let h=`<div class="stage">${figure(nm)}
    <div class="live">animação do movimento</div>
    ${info?`<div class="mus">${esc(info.mus)}</div>`:''}
-   <a class="yt" href="${ytLink(e.n)}" target="_blank" rel="noopener">▶ vídeo</a></div>
-  <div class="ftitle">${esc(e.n)}</div>
-  <div class="fmeta"><span class="pill rep">${e.s} séries × ${esc(e.r)} reps</span>
-   <span class="pill">⏱ ${e.d}s de descanso</span></div>`;
+   <a class="yt" href="${ytLink(nm)}" target="_blank" rel="noopener">▶ vídeo</a></div>
+  <div class="ftitle">${esc(nm)}</div>
+  <div class="fmeta"><span class="pill rep">${e.s} séries × ${esc(e.r)}</span>
+   <span class="pill">⏱ ${e.d}s de descanso</span>
+   ${e.add?`<span class="pill add">fora do PDF</span>`:''}</div>`;
+
+ if(e.k){
+  const lv=lvlOf(e.k),L=LADDER[e.k];
+  h+=`<div class="lbl">Nível de progressão<span class="lvcount">${lv+1} de ${L.length}</span></div>
+   <div class="ladder">`+L.map((v,j)=>`<button class="lstep ${j===lv?'on':j<lv?'done':''}" data-lvl="${j}">
+    <i>${j+1}</i><span>${esc(v)}</span></button>`).join('')+`</div>`;
+  if(readyUp(e,arr))h+=`<div class="levelup"><span>🎯</span>
+   <span><b>Pronto para subir de nível.</b> Você fechou todas as séries no topo da faixa.</span>
+   <button data-lvl="${lv+1}">Subir</button></div>`}
+
  if(e.t)h+=`<div class="tech ${T?'':'soft'}"><span>${T?'🔥':'💡'}</span>
-   <span><b>${T?T.proto.label:'Técnica'}:</b> ${esc(e.t)}</span>
+   <span><b>${T?T.proto.label:'Foco'}:</b> ${esc(e.t)}</span>
    ${T?`<button data-proto="${T.k}">Guiar</button>`:''}</div>`;
 
  h+=`<div class="sets">
-  <div class="shd"><div class="a">Sér</div><div class="b">Carga</div><div class="c">Reps</div><div class="d">OK</div></div>`;
+  <div class="shd"><div class="a">Sér</div>${cal?'<div class="b">Repetições feitas</div>'
+   :'<div class="b">Carga</div><div class="c">Reps</div>'}<div class="d">OK</div></div>`;
  arr.forEach((r,j)=>{
   h+=`<div class="srow">
    <div class="slab">${j+1}ª</div>
-   <div class="fld"><input inputmode="decimal" placeholder="—" value="${esc(r.kg)}" data-k="kg" data-j="${j}"><u>kg</u></div>
-   <div class="fld"><input inputmode="numeric" placeholder="—" value="${esc(r.r)}" data-k="r" data-j="${j}"><u>reps</u></div>
+   ${cal?'':`<div class="fld"><input inputmode="decimal" placeholder="—" value="${esc(r.kg)}" data-k="kg" data-j="${j}"><u>kg</u></div>`}
+   <div class="fld"><input inputmode="numeric" placeholder="—" value="${esc(r.r)}" data-k="r" data-j="${j}"><u>${cal?(/s$/.test(e.r)?'seg':'reps'):'reps'}</u></div>
    <button class="chk ${r.ok?'on':''}" data-j="${j}">${r.ok?'✓':'○'}</button></div>`});
- const prev=lastOf(e.n,S.week,S.day,0);
- h+=`<div class="prev">${prev?`Última vez: <b>${esc(prev.kg)} kg × ${esc(prev.r||'—')} reps</b> (semana ${prev.w})`
+ const prev=lastOf(nm,w,S.day,0);
+ h+=`<div class="prev">${prev?`Última vez: <b>${cal?esc(prev.r||'—')+' reps':esc(prev.kg)+' kg × '+esc(prev.r||'—')+' reps'}</b> (semana ${prev.w})`
    :'Primeira vez registrando este exercício.'}</div></div>`;
 
  if(info){
@@ -1013,31 +1368,39 @@ function renderFocus(){
    <ol style="margin:0;padding-left:18px;font-size:14.5px;color:#d6d6e0">
    ${info.ex.map(x=>`<li style="margin-bottom:7px">${esc(x)}</li>`).join('')}</ol></div>
    <div class="lbl">Dicas</div><div class="tipbox">${esc(info.tip)}</div>`}
- h+=`<div class="note">A animação é uma referência do padrão de movimento, não substitui a orientação do professor na academia.</div>`;
+ h+=`<div class="note">A animação é uma referência do padrão de movimento, não substitui a orientação de um profissional.</div>`;
  document.getElementById('fbody').innerHTML=h;
  wireFocus(arr,e,day)}
 
 function wireFocus(arr,e,day){
  document.querySelectorAll('#fbody input').forEach(inp=>{
-  inp.oninput=()=>{arr[+inp.dataset.j][inp.dataset.k]=inp.value;touch();save()}});
+  inp.oninput=()=>{arr[+inp.dataset.j][inp.dataset.k]=inp.value;
+   if(e.k)arr[+inp.dataset.j].lv=exName(e);
+   touch();save()}});
  document.querySelectorAll('#fbody .chk').forEach(btn=>{
   btn.onclick=()=>{
    const j=+btn.dataset.j;
-   arr[j].ok=!arr[j].ok;touch();save();
+   arr[j].ok=!arr[j].ok;
+   if(e.k&&arr[j].ok)arr[j].lv=exName(e);
+   touch();save();
    const on=arr[j].ok;
    btn.classList.toggle('on',on);btn.textContent=on?'✓':'○';
    if(on){
     const lastSet=j===arr.length-1,lastEx=FI===day.ex.length-1;
     if(!(lastSet&&lastEx))
-     startRest(e.d,'Descanso · '+e.n,lastSet?'Próximo exercício':'Série '+(j+2)+' de '+arr.length);
+     startRest(e.d,'Descanso · '+exName(e),lastSet?'Próximo exercício':'Série '+(j+2)+' de '+arr.length);
     else{beep(2);toast('Última série! 💪')}
-    if(lastSet&&!lastEx)document.getElementById('fNext').classList.add('main')}}});
+    if(lastSet&&readyUp(e,arr))renderFocus()}}});
+ document.querySelectorAll('#fbody [data-lvl]').forEach(b=>b.onclick=()=>{
+  const j=+b.dataset.lvl;S.lvl[e.k]=j;save();renderFocus();
+  toast('Nível '+(j+1)+': '+LADDER[e.k][j])});
  document.querySelectorAll('#fbody [data-proto]').forEach(b=>b.onclick=()=>protoSheet(b.dataset.proto))}
 
 /* ============================================================
-   TÉCNICAS
+   ABA TÉCNICAS (musculação) / NÍVEIS (calistenia)
    ============================================================ */
 function vTech(){
+ if(isCal())return vLadders();
  let h=`<h2 class="sec">Técnicas de intensidade<em>timers guiados</em></h2>`;
  TECHS.forEach(t=>{h+=`<div class="tcard"><h4>${esc(t.name)}</h4>
   <div class="how">${esc(t.how)}</div>
@@ -1046,6 +1409,25 @@ function vTech(){
  h+=`<h2 class="sec">Princípios gerais</h2><div class="card">`;
  PRINC.forEach(p=>h+=`<div class="kv"><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`);
  return h+`</div>`}
+
+function vLadders(){
+ const used={};Object.values(CAL.d).forEach(d=>d.ex.forEach(e=>{if(e.k)used[e.k]=1}));
+ let h=`<h2 class="sec">Escadas de progressão<em>toque para mudar o nível</em></h2>
+  <div class="note" style="text-align:left;margin:0 0 12px">Em calistenia o progresso vem de trocar a variação, não de somar repetições sem fim. Quando fechar todas as séries no topo da faixa, suba um degrau.</div>`;
+ Object.keys(LADDER).filter(k=>used[k]).forEach(k=>{
+  const lv=lvlOf(k),L=LADDER[k];
+  h+=`<div class="tcard"><div class="lrow">
+    <div class="lthumb">${figure(L[lv])}</div>
+    <div><h4>${esc(L[lv])}</h4><div class="pr">Nível ${lv+1} de ${L.length}</div></div></div>
+   <div class="ladder">`+L.map((v,j)=>`<button class="lstep ${j===lv?'on':j<lv?'done':''}" data-k="${k}" data-lvl="${j}">
+    <i>${j+1}</i><span>${esc(v)}</span></button>`).join('')+`</div></div>`});
+ h+=`<h2 class="sec">Princípios do guia</h2><div class="card">`;
+ CPRINC.forEach(p=>h+=`<div class="kv"><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`);
+ return h+`</div>`}
+function wireLadders(){
+ document.querySelectorAll('#view [data-k]').forEach(b=>b.onclick=()=>{
+  S.lvl[b.dataset.k]=+b.dataset.lvl;save();render();
+  toast('Nível '+(+b.dataset.lvl+1)+': '+LADDER[b.dataset.k][+b.dataset.lvl])})}
 
 let PR=null;
 function protoSheet(k){
@@ -1093,44 +1475,57 @@ function protoSheet(k){
    PROGRESSO
    ============================================================ */
 function vProg(){
- const T=totals();
- let h=`<h2 class="sec">Resumo</h2>
+ const T=totals(),cal=isCal();
+ let h=`<h2 class="sec">Resumo<em>${cal?'calistenia':'musculação'}</em></h2>
   <div class="stats">
    <div class="stat"><b>${T.tr}</b><span>treinos</span></div>
    <div class="stat"><b>${T.sets}</b><span>séries</span></div>
-   <div class="stat"><b>${T.vol>=1000?(T.vol/1000).toFixed(1).replace('.',',')+'t':T.vol}</b><span>volume</span></div>
+   <div class="stat"><b>${cal?T.vol:(T.vol>=1000?(T.vol/1000).toFixed(1).replace('.',',')+'t':T.vol)}</b>
+    <span>${cal?'repetições':'volume'}</span></div>
   </div>`;
- for(let b=0;b<3;b++){
-  const blk=BLOCKS[b];
-  h+=`<div class="blkhd"><b>Bloco ${blk.id}</b><span>semanas ${blk.weeks}</span></div>`;
-  for(let w=b*4+1;w<=b*4+4;w++){
-   h+=`<div class="wkline"><div class="wl">Sem ${w}</div><div class="grid6">`;
-   DAYS.filter(d=>d.k!=='dom').forEach(d=>{
-    const p=dayProgress(w,d.k);
-    if(!p){h+=`<div class="gc rest">${d.l}</div>`;return}
-    h+=`<div class="gc ${p.done===p.total?'ok':p.done?'part':''}">${d.l}</div>`});
-   h+=`</div></div>`}}
- const names=[...new Set(BLOCKS.flatMap(b=>Object.values(b.d).flatMap(d=>d.ex.map(e=>e.n))))];
- const rows=names.map(n=>({n,h:histOf(n)})).filter(x=>x.h.length).sort((a,b)=>b.h.length-a.h.length);
+ if(cal){
+  const wk=week(),from=Math.max(1,wk-7);
+  h+=`<div class="blkhd"><b>Últimas semanas</b><span>semana ${from} a ${from+7}</span></div>`;
+  for(let w=from;w<from+8;w++)h+=wkLine(w);
+ }else{
+  for(let b=0;b<3;b++){
+   const blk=BLOCKS[b];
+   h+=`<div class="blkhd"><b>Bloco ${blk.id}</b><span>semanas ${blk.weeks}</span></div>`;
+   for(let w=b*4+1;w<=b*4+4;w++)h+=wkLine(w)}}
+
+ const names={};
+ for(let w=1;w<=maxWeek();w++)for(const d of ['seg','ter','qua','qui','sab']){
+  const def=dayDef(w,d);if(!def)continue;
+  def.ex.forEach(e=>{names[e.k?exName(e):e.n]=1})}
+ const rows=Object.keys(names).map(n=>({n,h:histOf(n)})).filter(x=>x.h.length).sort((a,b)=>b.h.length-a.h.length);
  h+=`<h2 class="sec">Histórico por exercício</h2>`;
- if(!rows.length)h+=`<div class="empty">Nenhuma carga registrada ainda.<br>Anote peso e reps durante o treino que o histórico aparece aqui.</div>`;
+ if(!rows.length)h+=`<div class="empty">Nenhum registro ainda.<br>Anote ${cal?'as repetições':'peso e reps'} durante o treino que o histórico aparece aqui.</div>`;
  rows.forEach(x=>{
   const pr=Math.max(...x.h.map(s=>s.top)),mx=Math.max(...x.h.map(s=>s.vol))||1;
   h+=`<div class="hist"><div class="hthumb">${figure(x.n)}</div><div class="hb">
-   <b>${esc(x.n)}</b><div class="pr">Recorde ${pr} kg · ${x.h.length} sessão${x.h.length>1?'ões':''}</div>
+   <b>${esc(x.n)}</b><div class="pr">Recorde ${pr}${cal?' reps':' kg'} · ${x.h.length} sessão${x.h.length>1?'ões':''}</div>
    <div class="bars">${x.h.slice(-14).map(s=>`<i style="height:${Math.max(8,s.vol/mx*100)}%"></i>`).join('')}</div>
   </div></div>`});
- h+=`<h2 class="sec">Backup</h2>
+ h+=`<h2 class="sec">Backup<em>os dois programas</em></h2>
   <div class="brow"><button class="btn" onclick="expJSON()">Exportar JSON</button>
   <button class="btn" onclick="expCSV()">Exportar CSV</button></div>
   <button class="btn ghost" onclick="impJSON()">Importar backup</button>
   <button class="btn ghost" onclick="wipe()">Apagar tudo</button>`;
  return h}
+function wkLine(w){
+ let h=`<div class="wkline"><div class="wl">Sem ${w}</div><div class="grid6">`;
+ DAYS.filter(d=>d.k!=='dom').forEach(d=>{
+  const p=dayProgress(w,d.k);
+  if(!p){h+=`<div class="gc rest">${d.l}</div>`;return}
+  h+=`<div class="gc ${p.done===p.total?'ok':p.done?'part':''}">${d.l}</div>`});
+ return h+`</div></div>`}
 
 /* ============================================================
    GUIA
    ============================================================ */
 function vGuia(){
+ return isCal()?vGuiaCal():vGuiaMusc()}
+function vGuiaMusc(){
  let h=`<h2 class="sec">Como o plano funciona</h2><div class="card">`;
  BLOCKS.forEach(b=>h+=`<div class="kv"><span>Bloco ${b.id} · sem ${b.weeks}</span><b>${esc(b.name)}</b></div>`);
  h+=`</div><div class="note" style="text-align:left">A semana tem 5 treinos: segunda, terça, quarta, quinta e sábado. Sexta é descanso ativo (caminhada leve + alongamento) e domingo é descanso total.</div>
@@ -1138,15 +1533,32 @@ function vGuia(){
  PRINC.forEach(p=>h+=`<div class="kv"><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`);
  h+=`</div><h2 class="sec">Nutrição — macronutrientes</h2><div class="card">`;
  NUTRI.forEach(p=>h+=`<div class="kv"><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`);
- h+=`</div><div class="tipbox" style="margin-top:12px">O PDF também traz um protocolo de suplementação com marcas específicas. Ficou fora do app de propósito: consulte o material original e, de preferência, um nutricionista.</div>
-  <h2 class="sec">Biblioteca de exercícios<em>${Object.keys(HOW).length} movimentos</em></h2>`;
- const names=[...new Set(BLOCKS.flatMap(b=>Object.values(b.d).flatMap(d=>d.ex.map(e=>e.n))))]
-  .sort((a,b)=>a.localeCompare(b,'pt'));
+ h+=`</div><div class="tipbox" style="margin-top:12px">O PDF também traz um protocolo de suplementação com marcas específicas. Ficou fora do app de propósito: consulte o material original e, de preferência, um nutricionista.</div>`;
+ return h+libSection(false)+`<div class="note" style="text-align:left">Feito a partir do PDF "Metodologia Johann 2.0 — Treino Masculino", para uso pessoal. Séries, repetições, descanso e ordem conferidos exercício a exercício contra o original.</div>`}
+function vGuiaCal(){
+ let h=`<h2 class="sec">Como este plano foi montado</h2>
+  <div class="note" style="text-align:left">O ebook de calistenia é um guia de ensino, não uma prescrição fechada: ele não traz séries e repetições por exercício. A divisão da semana aqui espelha a do programa de musculação, os exercícios vêm da lista por grupo muscular do Capítulo 3, e as séries, repetições e descansos seguem a regra do objetivo <b>Força</b>: variações mais difíceis, menos repetições e descanso maior.</div>
+  <div class="card">
+   <div class="kv"><span>Objetivo</span><b>Força</b></div>
+   <div class="kv"><span>Frequência</span><b>5 treinos: seg, ter, qua, qui e sáb</b></div>
+   <div class="kv"><span>Sexta</span><b>Descanso ativo</b></div>
+   <div class="kv"><span>Domingo</span><b>Descanso total</b></div>
+   <div class="kv"><span>Progressão</span><b>Por nível de variação, não por carga</b></div>
+  </div>
+  <div class="tipbox" style="margin-top:12px">Exercícios marcados com <b>+</b> não aparecem no PDF: são acréscimos comuns de calistenia para fechar os dias de perna e core.</div>
+  <h2 class="sec">Princípios do guia</h2><div class="card">`;
+ CPRINC.forEach(p=>h+=`<div class="kv"><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`);
+ h+=`</div><h2 class="sec">Motivação e consistência</h2><div class="card">`;
+ CMOTIV.forEach(p=>h+=`<div class="kv"><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`);
+ h+=`</div>`;
+ return h+libSection(true)+`<div class="note" style="text-align:left">Feito a partir do ebook "Calistenia do Zero", de Péricles (Warlock Hanma), para uso pessoal.</div>`}
+function libSection(cal){
+ const names=cal?[...new Set(Object.keys(LADDER).flatMap(k=>LADDER[k]))]
+  :[...new Set(BLOCKS.flatMap(b=>Object.values(b.d).flatMap(d=>d.ex.map(e=>e.n))))];
+ names.sort((a,b)=>a.localeCompare(b,'pt'));
+ let h=`<h2 class="sec">Biblioteca de exercícios<em>${names.length} movimentos</em></h2>`;
  names.forEach(n=>{h+=`<button class="lib" data-how="${esc(n)}">
   <div class="thumb">${figure(n)}</div><b>${esc(n)}</b><div class="chev">›</div></button>`});
- h+=`<div class="note" style="text-align:left">Feito a partir do seu PDF "Metodologia Johann 2.0 — Treino Masculino", para uso pessoal. As animações são ilustrações originais do padrão de movimento. Tudo é salvo só neste aparelho — exporte o JSON de vez em quando.</div>`;
- setTimeout(()=>document.querySelectorAll('#view [data-how]').forEach(b=>
-  b.onclick=()=>howSheet(b.dataset.how)),0);
  return h}
 
 /* ============================================================
@@ -1157,13 +1569,13 @@ function openSheet(html){
  document.getElementById('ov').classList.add('on')}
 function closeSheet(){document.getElementById('ov').classList.remove('on');if(PR){PR.stop();PR=null}}
 function howSheet(name){
- const d=HOW[name.toLowerCase()];
+ const low=name.toLowerCase(),d=HOW[low]||CHOW[low];
  openSheet(`<div class="stage" style="height:190px;margin:0 0 14px">${figure(name)}
    <a class="yt" href="${ytLink(name)}" target="_blank" rel="noopener">▶ vídeo</a></div>
   <h3>${esc(name)}</h3><div class="sub">${d?esc(d.mus):'Execução'}</div>
   ${d?`<div class="lbl">Como executar</div><ol>${d.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
    <div class="lbl">Dicas</div><div class="tipbox">${esc(d.tip)}</div>`
-   :`<p>Este exercício não tem descrição no material. Peça orientação ao seu professor.</p>`}
+   :`<p>Este exercício não tem descrição no material.</p>`}
   <button class="btn ghost" style="margin-top:16px" onclick="closeSheet()">Fechar</button>`)}
 
 /* ============================================================
@@ -1180,26 +1592,33 @@ async function dl(name,txt,mime){
 async function expJSON(){if(await dl('treino-backup-'+new Date().toISOString().slice(0,10)+'.json',
  JSON.stringify(S,null,1),'application/json'))toast('JSON exportado')}
 async function expCSV(){
- const r=[['semana','bloco','dia','grupo','ordem','exercicio','serie','carga_kg','reps','feito']];
- for(let w=1;w<=12;w++){const blk=blockOf(w);
-  Object.keys(blk.d).forEach(dk=>{const s=S.log[sid(w,dk)];if(!s)return;
-   blk.d[dk].ex.forEach((e,i)=>{const a=s.ex[String(i)];if(!a)return;
-    a.forEach((x,j)=>{if(!x.kg&&!x.r&&!x.ok)return;
-     r.push([w,blk.id,dayName(dk),blk.d[dk].m,i+1,e.n,j+1,x.kg,x.r,x.ok?'sim':'nao'])})})})}
+ const r=[['programa','semana','dia','grupo','ordem','exercicio','serie','carga_kg','reps','feito']];
+ const keep=S.prog;
+ ['musc','cal'].forEach(pg=>{
+  S.prog=pg;
+  for(let w=1;w<=maxWeek();w++){
+   for(const dk of ['seg','ter','qua','qui','sab']){
+    const s=S.log[sid(w,dk)];if(!s)continue;
+    const def=dayDef(w,dk);if(!def)continue;
+    def.ex.forEach((e,i)=>{const a=s.ex[String(i)];if(!a)return;
+     a.forEach((x,j)=>{if(!x.kg&&!x.r&&!x.ok)return;
+      r.push([pg==='cal'?'calistenia':'musculacao',w,dayName(dk),def.m,i+1,
+       x.lv||(e.k?exName(e):e.n),j+1,x.kg||'',x.r||'',x.ok?'sim':'nao'])})})}}});
+ S.prog=keep;
  if(await dl('treino-historico.csv',
   r.map(l=>l.map(c=>`"${(c+'').replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv'))toast('CSV exportado')}
 function impJSON(){
  const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
  f.onchange=()=>{const fr=new FileReader();
   fr.onload=()=>{try{const o=JSON.parse(fr.result);
-   if(o&&o.log){S=Object.assign({week:1,day:todayKey()},o);save();render();toast('Backup importado')}
+   if(o&&o.log){S=Object.assign({week:1,calWeek:1,day:todayKey(),prog:'musc',lvl:{}},o);save();go('treino');toast('Backup importado')}
    else toast('Arquivo inválido')}catch(e){toast('Arquivo inválido')}};
   fr.readAsText(f.files[0])};
  f.click()}
-function wipe(){if(!confirm('Apagar TODO o histórico deste aparelho? Não tem como desfazer.'))return;
- S={week:1,day:todayKey(),log:{}};save();render();toast('Histórico apagado')}
+function wipe(){if(!confirm('Apagar TODO o histórico dos dois programas? Não tem como desfazer.'))return;
+ S={week:1,calWeek:1,day:todayKey(),log:{},prog:S.prog,lvl:{}};save();render();toast('Histórico apagado')}
 
-render();
+go('treino');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&FI===null&&tab==='treino')render()});
 
 </script>
