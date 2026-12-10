@@ -16,9 +16,11 @@ Programa de 12 semanas dividido em 3 blocos (fundamentação, hipertrofia e sobr
 ## Calistenia — Força
 
 Mesma divisão semanal, com treino de peso corporal. A progressão é por nível de
-variação (escadas de 2 a 5 degraus por movimento, da flexão na parede à flexão
-completa, do australian pull-up à barra fixa), e o app sugere subir de degrau
-quando todas as séries fecham no topo da faixa de repetições.
+variação, em ciclos de 2 semanas: a cada ciclo as variações sobem um degrau
+sozinhas, do mais fácil ao mais difícil — o equivalente aos blocos da
+musculação. São 18 escadas de 2 a 5 degraus (da flexão na parede à flexão
+completa, do australian pull-up à barra fixa, do agachamento ao pistol).
+Dá para mudar o degrau a qualquer momento, e a contagem automática segue dali.
 
 Arquivo único, sem dependências externas. Os dados ficam salvos apenas no
 navegador do aparelho (localStorage).

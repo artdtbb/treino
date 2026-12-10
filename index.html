@@ -63,6 +63,12 @@ a{color:var(--acc);text-decoration:none}
 .lstep.done i{background:rgba(54,217,138,.18);color:var(--ok)}
 .lstep.on{background:rgba(215,242,90,.12);border-color:var(--acc);color:var(--txt);font-weight:700}
 .lstep.on i{background:var(--acc);color:#08080a}
+.lstep em{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.04em;
+ text-transform:uppercase;color:var(--dim2);background:var(--card2);padding:3px 7px;border-radius:7px}
+.lstep.on em{background:var(--acc);color:#08080a}
+.cycle{display:flex;gap:9px;align-items:center;margin:18px 0 2px;padding:12px 13px;border-radius:14px;
+ background:rgba(215,242,90,.1);border:1px solid rgba(215,242,90,.26);color:#e4f0bb;font-size:13.5px}
+.cycle b{font-weight:800;color:var(--acc)}
 .levelup{display:flex;align-items:center;gap:9px;margin-top:11px;padding:12px 13px;border-radius:14px;
  background:rgba(54,217,138,.12);border:1px solid rgba(54,217,138,.3);color:#9df0c4;font-size:13.5px}
 .levelup b{font-weight:800;color:var(--ok)}
@@ -1085,8 +1091,18 @@ const dayName=k=>DAYS.find(d=>d.k===k).n;
 /* nível padrão de cada escada de progressão */
 const LVLDEF={flexao:3,diamante:1,archer:0,dips:1,pike:1,barra:0,supinada:0,remada:1,
  agacho:1,afundo:1,pistol:0,prancha:1,lateral:1,legraise:1,escalador:1,ponte:0,wallsit:1,pant:1};
-const lvlOf=k=>S.lvl[k]!=null?S.lvl[k]:(LVLDEF[k]||0);
-const exName=e=>e.k?LADDER[e.k][lvlOf(e.k)]:e.n;
+const CYCLE=2;                                  /* semanas por ciclo */
+const cycleOf=w=>Math.ceil((w||week())/CYCLE);
+const baseLvl=k=>S.lvl[k]!=null?S.lvl[k]:(LVLDEF[k]||0);
+const maxLvl=k=>LADDER[k].length-1;
+/* nível automático: base + um degrau por ciclo, limitado ao topo da escada */
+const lvlOf=(k,w)=>Math.max(0,Math.min(maxLvl(k),baseLvl(k)+(isCal()?cycleOf(w)-1:0)));
+/* mexer no nível desloca a base, então a progressão automática continua dali */
+const setLvl=(k,j)=>{S.lvl[k]=j-(cycleOf()-1);save()};
+/* em que semana cada degrau entra */
+const weekOfLvl=(k,j)=>Math.max(1,(j-baseLvl(k))*CYCLE+1);
+const atTop=k=>lvlOf(k)>=maxLvl(k);
+const exName=(e,w)=>e.k?LADDER[e.k][lvlOf(e.k,w)]:e.n;
 const exHow=e=>(e.k?CHOW[exName(e).toLowerCase()]:HOW[e.n.toLowerCase()]);
 
 function sess(w,d){const k=sid(w,d);if(!S.log[k])S.log[k]={ex:{},date:null};return S.log[k]}
@@ -1105,7 +1121,7 @@ function dayProgress(w,d){
 /* topo da faixa de repetições, para sugerir subida de nível */
 function topReps(r){const m=(r+'').match(/(\d+)\s*[–-]\s*(\d+)/);return m?parseInt(m[2]):parseInt(r)||0}
 function readyUp(e,arr){
- if(!e.k||lvlOf(e.k)>=LADDER[e.k].length-1)return false;
+ if(!e.k||atTop(e.k))return false;
  const top=topReps(e.r);if(!top)return false;
  return arr.length>0&&arr.every(x=>x.ok&&(parseInt(x.r)||0)>=top)}
 
@@ -1116,7 +1132,7 @@ function lastOf(name,curW,curD,si){
    const s=S.log[sid(w,d)];if(!s)continue;
    const day=dayDef(w,d);if(!day)continue;
    for(let i=0;i<day.ex.length;i++){
-    const nm=day.ex[i].k?(s.ex[String(i)]&&s.ex[String(i)][0]&&s.ex[String(i)][0].lv)||exName(day.ex[i]):day.ex[i].n;
+    const nm=day.ex[i].k?((s.ex[String(i)]&&s.ex[String(i)][0]&&s.ex[String(i)][0].lv)||exName(day.ex[i],w)):day.ex[i].n;
     if(nm!==name)continue;
     const arr=s.ex[String(i)];if(!arr)continue;
     const r=arr[si]||arr[arr.length-1];
@@ -1129,7 +1145,7 @@ function histOf(name){
   const day=dayDef(w,d);if(!day)continue;
   day.ex.forEach((e,i)=>{
    const arr=s.ex[String(i)];if(!arr)return;
-   const nm=e.k?((arr[0]&&arr[0].lv)||exName(e)):e.n;
+   const nm=e.k?((arr[0]&&arr[0].lv)||exName(e,w)):e.n;
    if(nm!==name)return;
    let vol=0,top=0,any=false;
    arr.forEach(r=>{const kg=parseFloat((r.kg+'').replace(',','.'))||0,rp=parseInt(r.r)||0;
@@ -1199,7 +1215,7 @@ function renderBar(){
  document.getElementById('hTitle').childNodes[0].nodeValue=
   day?day.m:(S.day==='sex'?'Descanso ativo':'Descanso total');
  document.getElementById('hSub').textContent=
-  (isCal()?'Calistenia':'Bloco '+blockOf(S.week).id)+' · '+dayName(S.day);
+  (isCal()?'Ciclo '+cycleOf():'Bloco '+blockOf(S.week).id)+' · '+dayName(S.day);
  document.getElementById('hWn').textContent=week();
  document.getElementById('pm').classList.toggle('on',!isCal());
  document.getElementById('pc').classList.toggle('on',isCal())}
@@ -1255,9 +1271,9 @@ function vTreino(){
  if(firstOpen>=day.ex.length)firstOpen=0;
 
  let h=`<div class="hero">
-  <div class="tag">${isCal()?'Calistenia · Força':'Bloco '+P.id} · Semana ${w}</div>
+  <div class="tag">${isCal()?'Calistenia · Ciclo '+cycleOf(w):'Bloco '+P.id} · Semana ${w}</div>
   <h1>${esc(day.m)}</h1>
-  <div class="sub">${dayName(S.day)} · ${day.ex.length} exercícios · ${esc(isCal()?'Peso do corpo':P.name)}</div>
+  <div class="sub">${dayName(S.day)} · ${day.ex.length} exercícios · ${esc(isCal()?('semanas '+((cycleOf(w)-1)*CYCLE+1)+' e '+cycleOf(w)*CYCLE):P.name)}</div>
   <div class="herorow">
    <div class="ring">${ringSVG(frac)}<div class="lbl">${Math.round(frac*100)}%</div></div>
    <div class="hstat"><b>${p.done} de ${p.total} concluídos</b>
@@ -1276,7 +1292,7 @@ function vTreino(){
     <div class="rmeta"><span class="pill rep">${e.s} × ${esc(e.r)}</span>
      <span class="pill">⏱ ${e.d}s</span>
      ${T?`<span class="pill tec">${T.proto.label}</span>`:''}
-     ${e.k?`<span class="pill lvl">Nível ${lvlOf(e.k)+1}/${LADDER[e.k].length}</span>`:''}
+     ${e.k?`<span class="pill lvl">Nível ${lvlOf(e.k,w)+1}/${LADDER[e.k].length}</span>`:''}
      ${e.add?`<span class="pill add">+</span>`:''}</div>
     <div class="dots">${arr.map(r=>`<i class="${r.ok?'on':''}"></i>`).join('')}</div>
    </div><div class="chev">${ok?'✓':'›'}</div></button>`});
@@ -1285,6 +1301,8 @@ function vTreino(){
    <button class="btn" onclick="markAll()">Marcar tudo</button>
    <button class="btn ghost" onclick="clearDay()">Limpar dia</button></div>
   <div class="note">${esc(isCal()?CAL.goal:(w===1||w===5||w===9?P.goal:P.note))}</div>`;
+ if(isCal()&&w%CYCLE===1&&w>1)h=h.replace('<h2 class="sec">Exercícios',
+  `<div class="cycle"><span>⬆</span><span><b>Começou o ciclo ${cycleOf(w)}.</b> As variações que ainda tinham degrau subiram um nível. Se alguma ficou pesada demais, é só voltar na tela do exercício.</span></div><h2 class="sec">Exercícios`);
  return h}
 
 function wireTreino(){
@@ -1338,13 +1356,19 @@ function renderFocus(){
    ${e.add?`<span class="pill add">fora do PDF</span>`:''}</div>`;
 
  if(e.k){
-  const lv=lvlOf(e.k),L=LADDER[e.k];
-  h+=`<div class="lbl">Nível de progressão<span class="lvcount">${lv+1} de ${L.length}</span></div>
-   <div class="ladder">`+L.map((v,j)=>`<button class="lstep ${j===lv?'on':j<lv?'done':''}" data-lvl="${j}">
-    <i>${j+1}</i><span>${esc(v)}</span></button>`).join('')+`</div>`;
+  const lv=lvlOf(e.k),L=LADDER[e.k],top=atTop(e.k);
+  h+=`<div class="lbl">Progressão automática<span class="lvcount">nível ${lv+1} de ${L.length}</span></div>
+   <div class="ladder">`+L.map((v,j)=>{
+    const wk=weekOfLvl(e.k,j),fut=j>lv;
+    return `<button class="lstep ${j===lv?'on':j<lv?'done':''}" data-lvl="${j}">
+     <i>${j+1}</i><span>${esc(v)}</span>
+     ${fut?`<em>sem ${wk}</em>`:j===lv?`<em>agora</em>`:''}</button>`}).join('')+`</div>
+   <div class="note" style="text-align:left;margin-top:9px">${top
+    ?'Topo da escada: daqui em diante o avanço vem de somar repetições ou reduzir o descanso.'
+    :'Sobe um degrau sozinho a cada '+CYCLE+' semanas. Tocar num degrau muda agora e a contagem segue dali.'}</div>`;
   if(readyUp(e,arr))h+=`<div class="levelup"><span>🎯</span>
-   <span><b>Pronto para subir de nível.</b> Você fechou todas as séries no topo da faixa.</span>
-   <button data-lvl="${lv+1}">Subir</button></div>`}
+   <span><b>Pronto para subir antes da hora.</b> Você fechou todas as séries no topo da faixa.</span>
+   <button data-lvl="${lv+1}">Subir já</button></div>`}
 
  if(e.t)h+=`<div class="tech ${T?'':'soft'}"><span>${T?'🔥':'💡'}</span>
    <span><b>${T?T.proto.label:'Foco'}:</b> ${esc(e.t)}</span>
@@ -1392,7 +1416,7 @@ function wireFocus(arr,e,day){
     else{beep(2);toast('Última série! 💪')}
     if(lastSet&&readyUp(e,arr))renderFocus()}}});
  document.querySelectorAll('#fbody [data-lvl]').forEach(b=>b.onclick=()=>{
-  const j=+b.dataset.lvl;S.lvl[e.k]=j;save();renderFocus();
+  const j=+b.dataset.lvl;setLvl(e.k,j);renderFocus();
   toast('Nível '+(j+1)+': '+LADDER[e.k][j])});
  document.querySelectorAll('#fbody [data-proto]').forEach(b=>b.onclick=()=>protoSheet(b.dataset.proto))}
 
@@ -1412,21 +1436,24 @@ function vTech(){
 
 function vLadders(){
  const used={};Object.values(CAL.d).forEach(d=>d.ex.forEach(e=>{if(e.k)used[e.k]=1}));
- let h=`<h2 class="sec">Escadas de progressão<em>toque para mudar o nível</em></h2>
-  <div class="note" style="text-align:left;margin:0 0 12px">Em calistenia o progresso vem de trocar a variação, não de somar repetições sem fim. Quando fechar todas as séries no topo da faixa, suba um degrau.</div>`;
+ const c=cycleOf();
+ let h=`<h2 class="sec">Progressão<em>ciclo ${c} · semana ${week()}</em></h2>
+  <div class="goal">A cada <b>${CYCLE} semanas</b> as variações sobem um degrau sozinhas, do mais fácil ao mais difícil — é o equivalente aos blocos da musculação. Tocar num degrau muda agora, e a contagem automática segue a partir dele.</div>`;
  Object.keys(LADDER).filter(k=>used[k]).forEach(k=>{
-  const lv=lvlOf(k),L=LADDER[k];
+  const lv=lvlOf(k),L=LADDER[k],top=atTop(k);
   h+=`<div class="tcard"><div class="lrow">
     <div class="lthumb">${figure(L[lv])}</div>
-    <div><h4>${esc(L[lv])}</h4><div class="pr">Nível ${lv+1} de ${L.length}</div></div></div>
-   <div class="ladder">`+L.map((v,j)=>`<button class="lstep ${j===lv?'on':j<lv?'done':''}" data-k="${k}" data-lvl="${j}">
-    <i>${j+1}</i><span>${esc(v)}</span></button>`).join('')+`</div></div>`});
+    <div><h4>${esc(L[lv])}</h4><div class="pr">Nível ${lv+1} de ${L.length}${top?' · topo da escada':''}</div></div></div>
+   <div class="ladder">`+L.map((v,j)=>{
+    const wk=weekOfLvl(k,j),fut=j>lv;
+    return `<button class="lstep ${j===lv?'on':j<lv?'done':''}" data-k="${k}" data-lvl="${j}">
+     <i>${j+1}</i><span>${esc(v)}</span>${fut?`<em>sem ${wk}</em>`:j===lv?`<em>agora</em>`:''}</button>`}).join('')+`</div></div>`});
  h+=`<h2 class="sec">Princípios do guia</h2><div class="card">`;
  CPRINC.forEach(p=>h+=`<div class="kv"><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`);
  return h+`</div>`}
 function wireLadders(){
  document.querySelectorAll('#view [data-k]').forEach(b=>b.onclick=()=>{
-  S.lvl[b.dataset.k]=+b.dataset.lvl;save();render();
+  setLvl(b.dataset.k,+b.dataset.lvl);render();
   toast('Nível '+(+b.dataset.lvl+1)+': '+LADDER[b.dataset.k][+b.dataset.lvl])})}
 
 let PR=null;
@@ -1543,7 +1570,8 @@ function vGuiaCal(){
    <div class="kv"><span>Frequência</span><b>5 treinos: seg, ter, qua, qui e sáb</b></div>
    <div class="kv"><span>Sexta</span><b>Descanso ativo</b></div>
    <div class="kv"><span>Domingo</span><b>Descanso total</b></div>
-   <div class="kv"><span>Progressão</span><b>Por nível de variação, não por carga</b></div>
+   <div class="kv"><span>Progressão</span><b>Um degrau de variação a cada 2 semanas</b></div>
+   <div class="kv"><span>Ciclo</span><b>2 semanas — o equivalente aos blocos da musculação</b></div>
   </div>
   <div class="tipbox" style="margin-top:12px">Exercícios marcados com <b>+</b> não aparecem no PDF: são acréscimos comuns de calistenia para fechar os dias de perna e core.</div>
   <h2 class="sec">Princípios do guia</h2><div class="card">`;
